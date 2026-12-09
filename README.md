@@ -11,7 +11,7 @@ https://daniilbukreev.github.io/BookTracker_mvp/
 
 | Часть | Ссылка |
 | --- | --- |
-| Статический лендинг (этап 2) | [https://daniilbukreev.github.io/BookTracker_mvp/](https://github.com/daniilbukreev/BookTracker) |
+| Статический лендинг (этап 2) | [https://daniilbukreev.github.io/BookTracker/](https://github.com/daniilbukreev/BookTracker) |
 | Frontend-приложение | https://daniilbukreev.github.io/BookTracker_mvp/ |
 | Backend API | https://booktracker-mvp.onrender.com |
 | Репозиторий | https://github.com/daniilbukreev/BookTracker_mvp |
