@@ -67,7 +67,7 @@ export function AppLayout() {
             <span>BookTracker</span>
           </NavLink>
           <p>Каждая книга найдёт своё место.</p>
-          <span>Frontend MVP · локальные данные</span>
+          <span>React · Redux Toolkit · REST API</span>
         </div>
       </footer>
     </>

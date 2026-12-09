@@ -1,15 +1,21 @@
 {
   "name": "booktracker-mvp",
   "private": true,
-  "version": "0.3.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:server": "npm --prefix server run dev",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:api": "npm --prefix server test",
+    "test:e2e": "playwright test",
+    "test:visual": "playwright test --project=visual",
+    "storybook": "storybook dev -p 6006",
+    "storybook:build": "storybook build"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.5.0",
@@ -19,6 +25,9 @@
     "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@storybook/addon-docs": "^10.6.10",
+    "@storybook/react-vite": "^10.6.10",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.5.2",
@@ -27,6 +36,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "@vitest/coverage-v8": "^4.1.12",
     "jsdom": "^25.0.1",
+    "storybook": "^10.6.10",
     "typescript": "~5.7.2",
     "vite": "^6.4.6",
     "vitest": "^4.1.12"

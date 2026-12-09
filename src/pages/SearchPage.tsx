@@ -1,6 +1,10 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useAppSelector } from "../app/hooks";
 import { BookCard } from "../components/BookCard";
+import { PageHeading } from "../components/PageHeading";
+import { Pagination } from "../components/Pagination";
+import { SearchPanel } from "../components/SearchPanel";
+import { StatePanel } from "../components/StatePanel";
 import { filterBooks, validateYearRange } from "../utils/bookFilters";
 import type { BookFilters } from "../features/books/types";
 
@@ -17,11 +21,9 @@ const initialFilters: BookFilters = {
 };
 
 export function SearchPage() {
-  const {
-    items: books,
-    status,
-    error,
-  } = useAppSelector((state) => state.books);
+  const { items: books, status, error } = useAppSelector(
+    (state) => state.books,
+  );
   const entries = useAppSelector((state) => state.library.entries);
 
   const [filters, setFilters] = useState<BookFilters>(initialFilters);
@@ -80,164 +82,29 @@ export function SearchPage() {
   return (
     <section className="page-section">
       <div className="container">
-        <div className="page-heading search-heading">
-          <div>
-            <div className="eyebrow">
-              <span className="eyebrow-dot" /> ВАША БИБЛИОТЕКА НАЧИНАЕТСЯ ЗДЕСЬ
-            </div>
-            <h1>
+        <PageHeading
+          className="search-heading"
+          eyebrow="ВАША БИБЛИОТЕКА НАЧИНАЕТСЯ ЗДЕСЬ"
+          title={
+            <>
               Найдите свою <em>следующую</em> книгу.
-            </h1>
-            <p className="page-lead">
-              Ищите по названию, автору, ISBN и содержанию книги. Сохраняйте
-              интересное и собирайте личную коллекцию.
-            </p>
-          </div>
-          <div className="heading-aside">
-            <span className="aside-number">01</span>
-            <span>
-              КАТАЛОГ
-              <br />
-              КНИГ
-            </span>
-          </div>
-        </div>
+            </>
+          }
+          lead="Ищите по названию, автору, ISBN и содержанию книги. Сохраняйте интересное и собирайте личную коллекцию."
+          asideNumber="01"
+          asideLabel={"КАТАЛОГ\nКНИГ"}
+        />
 
-        <form className="search-panel" onSubmit={submitFilters}>
-          <label className="search-input-wrap">
-            <span className="visually-hidden">
-              Поиск по названию, автору или ISBN
-            </span>
-            <span className="search-symbol" aria-hidden="true">
-              ⌕
-            </span>
-            <input
-              value={filters.query}
-              onChange={(event) => update("query", event.target.value)}
-              placeholder="Название, автор или ISBN..."
-            />
-          </label>
-
-          <button className="button" type="submit">
-            Найти книги <span aria-hidden="true">→</span>
-          </button>
-
-          <button
-            className="filter-toggle"
-            type="button"
-            aria-expanded={showAdvanced}
-            onClick={() => setShowAdvanced((value) => !value)}
-          >
-            {showAdvanced ? "Скрыть фильтры" : "Фильтры"}
-            <span aria-hidden="true">⌄</span>
-          </button>
-
-          {showAdvanced && (
-            <div className="advanced-filters">
-              <label>
-                Жанр
-                <select
-                  value={filters.genre}
-                  onChange={(event) => update("genre", event.target.value)}
-                >
-                  <option value="all">Все жанры</option>
-                  {genres.map((genre) => (
-                    <option key={genre} value={genre}>
-                      {genre}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Год от
-                <input
-                  inputMode="numeric"
-                  type="number"
-                  min="0"
-                  max="2100"
-                  value={filters.yearFrom}
-                  onChange={(event) => update("yearFrom", event.target.value)}
-                  placeholder="Например, 2018"
-                />
-              </label>
-
-              <label>
-                Год до
-                <input
-                  inputMode="numeric"
-                  type="number"
-                  min="0"
-                  max="2100"
-                  value={filters.yearTo}
-                  onChange={(event) => update("yearTo", event.target.value)}
-                  placeholder="Например, 2025"
-                />
-              </label>
-
-              <label>
-                Рейтинг от
-                <select
-                  value={filters.minRating}
-                  onChange={(event) => update("minRating", event.target.value)}
-                >
-                  <option value="">Любой</option>
-                  <option value="4">4.0+</option>
-                  <option value="4.5">4.5+</option>
-                  <option value="4.8">4.8+</option>
-                </select>
-              </label>
-
-              <label>
-                Статус в библиотеке
-                <select
-                  value={filters.status}
-                  onChange={(event) =>
-                    update(
-                      "status",
-                      event.target.value as BookFilters["status"],
-                    )
-                  }
-                >
-                  <option value="all">Любой статус</option>
-                  <option value="want">Хочу прочитать</option>
-                  <option value="reading">Читаю</option>
-                  <option value="done">Прочитано</option>
-                </select>
-              </label>
-
-              <label>
-                Сортировка
-                <select
-                  value={filters.sort}
-                  onChange={(event) =>
-                    update("sort", event.target.value as BookFilters["sort"])
-                  }
-                >
-                  <option value="relevance">По умолчанию</option>
-                  <option value="title">По названию</option>
-                  <option value="year-desc">Сначала новые</option>
-                  <option value="rating-desc">По рейтингу</option>
-                </select>
-              </label>
-
-              <div className="filter-actions">
-                <button className="text-button" type="button" onClick={reset}>
-                  Сбросить фильтры
-                </button>
-                <button className="button button-small" type="submit">
-                  Применить
-                </button>
-              </div>
-            </div>
-          )}
-        </form>
-
-        {formError && (
-          <p className="form-error" role="alert">
-            {formError}
-          </p>
-        )}
+        <SearchPanel
+          filters={filters}
+          genres={genres}
+          formError={formError}
+          showAdvanced={showAdvanced}
+          onChange={update}
+          onSubmit={submitFilters}
+          onToggleAdvanced={() => setShowAdvanced((value) => !value)}
+          onReset={reset}
+        />
 
         <div className="results-toolbar">
           <div>
@@ -252,15 +119,11 @@ export function SearchPage() {
         </div>
 
         {status === "loading" && (
-          <div className="state-panel" role="status">
-            Загружаем каталог…
-          </div>
+          <StatePanel variant="loading" message="Загружаем каталог…" />
         )}
 
         {status === "failed" && (
-          <div className="state-panel error-panel" role="alert">
-            {error}
-          </div>
+          <StatePanel variant="error" message={error ?? undefined} />
         )}
 
         {status === "succeeded" && results.length > 0 && (
@@ -275,36 +138,16 @@ export function SearchPage() {
               ))}
             </div>
 
-            {totalPages > 1 && (
-              <div className="pagination" aria-label="Страницы каталога">
-                <button
-                  type="button"
-                  className="button button-small"
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((page) => page - 1)}
-                >
-                  Назад
-                </button>
-
-                <span>
-                  Страница {currentPage} из {totalPages}
-                </span>
-
-                <button
-                  type="button"
-                  className="button button-small"
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((page) => page + 1)}
-                >
-                  Далее
-                </button>
-              </div>
-            )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
           </>
         )}
 
         {status === "succeeded" && results.length === 0 && (
-          <div className="state-panel empty-panel">
+          <StatePanel variant="empty">
             <span className="empty-mark">⌕</span>
             <h3>Ничего не нашлось</h3>
             <p>Попробуйте изменить запрос или ослабить фильтры.</p>
@@ -315,7 +158,7 @@ export function SearchPage() {
             >
               Сбросить поиск
             </button>
-          </div>
+          </StatePanel>
         )}
 
         <div className="catalog-note">

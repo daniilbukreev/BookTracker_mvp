@@ -1,6 +1,6 @@
-import type { Book } from "../features/books/types";
+import type { Book } from "./types.js";
 
-export const mockBooks: Book[] = [
+export const seedBooks: Book[] = [
   {
     id: "blue-hour",
     title: "Синяя пора",

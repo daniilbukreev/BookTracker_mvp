@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mockBooks } from "../data/books";
+import { fixtureBooks } from "../test/fixtures";
 import type { BookFilters, LibraryEntry } from "../features/books/types";
 import { filterBooks, validateRating, validateYearRange } from "./bookFilters";
 
@@ -17,13 +17,13 @@ const base: BookFilters = {
 describe("filterBooks", () => {
   it("searches by title and author without case sensitivity", () => {
     expect(
-      filterBooks(mockBooks, emptyEntries, { ...base, query: "ХАНТЕР" }).map(
+      filterBooks(fixtureBooks, emptyEntries, { ...base, query: "ХАНТЕР" }).map(
         (book) => book.id,
       ),
     ).toEqual(["blue-hour"]);
   });
   it("combines genre, year and rating filters", () => {
-    const result = filterBooks(mockBooks, emptyEntries, {
+    const result = filterBooks(fixtureBooks, emptyEntries, {
       ...base,
       genre: "Нон-фикшн",
       yearFrom: "2020",
@@ -45,13 +45,13 @@ describe("filterBooks", () => {
       },
     ];
     expect(
-      filterBooks(mockBooks, entries, { ...base, status: "reading" }).map(
+      filterBooks(fixtureBooks, entries, { ...base, status: "reading" }).map(
         (book) => book.id,
       ),
     ).toEqual(["blue-hour"]);
   });
   it("sorts by rating in descending order", () => {
-    const result = filterBooks(mockBooks, emptyEntries, {
+    const result = filterBooks(fixtureBooks, emptyEntries, {
       ...base,
       sort: "rating-desc",
     });

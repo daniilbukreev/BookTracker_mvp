@@ -2,5 +2,9 @@ node_modules
 dist
 coverage
 storybook-static
+test-results
+playwright-report
 .env
 .DS_Store
+server/data
+server/dist

@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { BookCover } from "../components/BookCover";
-import { StatusBadge } from "../components/StatusBadge";
+import { BookFacts } from "../components/BookFacts";
+import { PersonalEntryPanel } from "../components/PersonalEntryPanel";
+import { StatePanel } from "../components/StatePanel";
 import {
   addBookToLibrary,
   changeLibraryEntry,
@@ -42,9 +44,7 @@ export function BookDetailPage() {
   if (!book && booksStatus === "loading") {
     return (
       <section className="container page-section">
-        <div className="state-panel" role="status">
-          Загружаем книгу…
-        </div>
+        <StatePanel variant="loading" message="Загружаем книгу…" />
       </section>
     );
   }
@@ -52,15 +52,13 @@ export function BookDetailPage() {
   if (!book) {
     return (
       <section className="container page-section">
-        <div className="state-panel empty-panel">
+        <StatePanel variant="empty">
           <h2>Книга не найдена</h2>
-          <p>
-            Возможно, ссылка устарела или книга отсутствует в демо-каталоге.
-          </p>
+          <p>Возможно, ссылка устарела или книга отсутствует в каталоге.</p>
           <Link className="button button-small" to="/">
             Вернуться к поиску
           </Link>
-        </div>
+        </StatePanel>
       </section>
     );
   }
@@ -161,104 +159,20 @@ export function BookDetailPage() {
           <h1>{book.title}</h1>
           <p className="detail-author">{book.author}</p>
 
-          <div className="detail-facts">
-            <span>
-              ★ {book.catalogRating.toFixed(1)} <small>рейтинг каталога</small>
-            </span>
-            <span>
-              {book.year} <small>год издания</small>
-            </span>
-            <span>
-              {book.pages} <small>страниц</small>
-            </span>
-          </div>
+          <BookFacts book={book} />
 
-          <p className="detail-description">{book.description}</p>
-
-          <div className="detail-meta">
-            <div>
-              <span>Жанр</span>
-              <strong>{book.genre}</strong>
-            </div>
-            <div>
-              <span>ISBN</span>
-              <strong>{book.isbn}</strong>
-            </div>
-          </div>
-
-          <div className="personal-panel">
-            <div className="personal-panel-heading">
-              <div>
-                <span className="section-kicker">ВАША КОЛЛЕКЦИЯ</span>
-                <h2>Моя запись</h2>
-              </div>
-              {entry && <StatusBadge status={entry.status} />}
-            </div>
-
-            <label className="field-label">
-              Статус чтения
-              <select
-                value={status}
-                onChange={(event) =>
-                  setStatus(event.target.value as ReadingStatus)
-                }
-              >
-                <option value="want">Хочу прочитать</option>
-                <option value="reading">Читаю</option>
-                <option value="done">Прочитано</option>
-              </select>
-            </label>
-
-            <label className="field-label">
-              Ваша оценка
-              <select
-                value={rating}
-                onChange={(event) => setRating(event.target.value)}
-              >
-                <option value="">Пока без оценки</option>
-                <option value="1">1 — не понравилась</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5 — отлично</option>
-              </select>
-            </label>
-
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
-
-            {libraryError && (
-              <p className="form-error" role="alert">
-                {libraryError}
-              </p>
-            )}
-
-            {success && !error && !libraryError && (
-              <p className="form-success" role="status">
-                {success}
-              </p>
-            )}
-
-            <div className="personal-actions">
-              <button className="button" type="button" onClick={saveBook}>
-                {entry ? "Сохранить изменения" : "Добавить в библиотеку"}
-                <span aria-hidden="true">→</span>
-              </button>
-
-              {entry && (
-                <button
-                  className="text-button danger-button"
-                  type="button"
-                  onClick={removeBook}
-                >
-                  Убрать из библиотеки
-                </button>
-              )}
-            </div>
-          </div>
+          <PersonalEntryPanel
+            savedStatus={entry?.status ?? null}
+            status={status}
+            rating={rating}
+            error={error}
+            libraryError={libraryError}
+            success={success}
+            onStatusChange={setStatus}
+            onRatingChange={setRating}
+            onSave={saveBook}
+            onRemove={removeBook}
+          />
 
           <Link className="back-link" to="/">
             ← Вернуться к каталогу

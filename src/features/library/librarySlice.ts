@@ -1,11 +1,10 @@
 import {
   createAsyncThunk,
   createSlice,
-  nanoid,
   type PayloadAction,
 } from "@reduxjs/toolkit";
+import { apiRequest, errorMessage } from "../../api/client";
 import type { LibraryEntry, ReadingStatus } from "../books/types";
-import { readLibrary, writeLibrary } from "../../utils/libraryStorage";
 
 interface LibraryState {
   entries: LibraryEntry[];
@@ -14,52 +13,68 @@ interface LibraryState {
 }
 const initialState: LibraryState = { entries: [], status: "idle", error: null };
 
-export const loadLibrary = createAsyncThunk<LibraryEntry[]>(
-  "library/load",
-  async () => readLibrary(),
-);
+export const loadLibrary = createAsyncThunk<
+  LibraryEntry[],
+  void,
+  { rejectValue: string }
+>("library/load", async (_, { rejectWithValue }) => {
+  try {
+    return await apiRequest<LibraryEntry[]>("/library");
+  } catch (error) {
+    return rejectWithValue(
+      errorMessage(error, "Не удалось открыть библиотеку."),
+    );
+  }
+});
+
 export const addBookToLibrary = createAsyncThunk<
   LibraryEntry,
-  { bookId: string; status: ReadingStatus }
->("library/add", async ({ bookId, status }, { getState }) => {
-  const state = getState() as { library: LibraryState };
-  const entry: LibraryEntry = {
-    id: nanoid(),
-    bookId,
-    status,
-    rating: null,
-    updatedAt: new Date().toISOString(),
-  };
-  writeLibrary([...state.library.entries, entry]);
-  return entry;
+  { bookId: string; status: ReadingStatus },
+  { rejectValue: string }
+>("library/add", async ({ bookId, status }, { rejectWithValue }) => {
+  try {
+    return await apiRequest<LibraryEntry>("/library", {
+      method: "POST",
+      body: JSON.stringify({ bookId, status }),
+    });
+  } catch (error) {
+    return rejectWithValue(
+      errorMessage(error, "Не удалось добавить книгу."),
+    );
+  }
 });
+
 export const changeLibraryEntry = createAsyncThunk<
   LibraryEntry,
-  { entryId: string; status?: ReadingStatus; rating?: number | null }
->("library/update", async ({ entryId, ...changes }, { getState }) => {
-  const state = getState() as { library: LibraryState };
-  const current = state.library.entries.find((entry) => entry.id === entryId);
-  if (!current) throw new Error("Запись не найдена.");
-  const updated = {
-    ...current,
-    ...changes,
-    updatedAt: new Date().toISOString(),
-  };
-  writeLibrary(
-    state.library.entries.map((entry) =>
-      entry.id === entryId ? updated : entry,
-    ),
-  );
-  return updated;
+  { entryId: string; status?: ReadingStatus; rating?: number | null },
+  { rejectValue: string }
+>("library/update", async ({ entryId, ...changes }, { rejectWithValue }) => {
+  try {
+    return await apiRequest<LibraryEntry>(`/library/${entryId}`, {
+      method: "PATCH",
+      body: JSON.stringify(changes),
+    });
+  } catch (error) {
+    return rejectWithValue(
+      errorMessage(error, "Не удалось сохранить изменения."),
+    );
+  }
 });
-export const removeBookFromLibrary = createAsyncThunk<string, string>(
-  "library/remove",
-  async (entryId, { getState }) => {
-    const state = getState() as { library: LibraryState };
-    writeLibrary(state.library.entries.filter((entry) => entry.id !== entryId));
+
+export const removeBookFromLibrary = createAsyncThunk<
+  string,
+  string,
+  { rejectValue: string }
+>("library/remove", async (entryId, { rejectWithValue }) => {
+  try {
+    await apiRequest<undefined>(`/library/${entryId}`, { method: "DELETE" });
     return entryId;
-  },
-);
+  } catch (error) {
+    return rejectWithValue(
+      errorMessage(error, "Не удалось удалить книгу."),
+    );
+  }
+});
 
 const librarySlice = createSlice({
   name: "library",
@@ -81,17 +96,16 @@ const librarySlice = createSlice({
         state.status = "succeeded";
         state.entries = action.payload;
       })
-      .addCase(loadLibrary.rejected, (state) => {
+      .addCase(loadLibrary.rejected, (state, action) => {
         state.status = "failed";
-        state.error = "Не удалось открыть библиотеку.";
+        state.error = action.payload ?? "Не удалось открыть библиотеку.";
       })
       .addCase(addBookToLibrary.fulfilled, (state, action) => {
         state.entries.push(action.payload);
         state.error = null;
       })
-      .addCase(addBookToLibrary.rejected, (state) => {
-        state.error =
-          "Не удалось добавить книгу. Проверьте хранилище браузера.";
+      .addCase(addBookToLibrary.rejected, (state, action) => {
+        state.error = action.payload ?? "Не удалось добавить книгу.";
       })
       .addCase(changeLibraryEntry.fulfilled, (state, action) => {
         state.entries = state.entries.map((entry) =>
@@ -99,8 +113,8 @@ const librarySlice = createSlice({
         );
         state.error = null;
       })
-      .addCase(changeLibraryEntry.rejected, (state) => {
-        state.error = "Не удалось сохранить изменения.";
+      .addCase(changeLibraryEntry.rejected, (state, action) => {
+        state.error = action.payload ?? "Не удалось сохранить изменения.";
       })
       .addCase(removeBookFromLibrary.fulfilled, (state, action) => {
         state.entries = state.entries.filter(
@@ -108,8 +122,8 @@ const librarySlice = createSlice({
         );
         state.error = null;
       })
-      .addCase(removeBookFromLibrary.rejected, (state) => {
-        state.error = "Не удалось удалить книгу.";
+      .addCase(removeBookFromLibrary.rejected, (state, action) => {
+        state.error = action.payload ?? "Не удалось удалить книгу.";
       });
   },
 });

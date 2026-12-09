@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import reducer, { fetchBooks } from "./booksSlice";
-import { mockBooks } from "../../data/books";
+import { fixtureBooks } from "../../test/fixtures";
 
 describe("books async states", () => {
   it("starts idle with an empty catalog", () => {
@@ -17,10 +17,10 @@ describe("books async states", () => {
   it("stores books when fetch succeeds", () => {
     const state = reducer(undefined, {
       type: fetchBooks.fulfilled.type,
-      payload: mockBooks,
+      payload: fixtureBooks,
     });
     expect(state.status).toBe("succeeded");
-    expect(state.items).toEqual(mockBooks);
+    expect(state.items).toEqual(fixtureBooks);
   });
 
   it("sets an error when fetch fails", () => {

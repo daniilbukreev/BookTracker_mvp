@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { mockBooks } from "../../data/books";
+import { apiRequest, errorMessage } from "../../api/client";
 import type { Book } from "./types";
 
 interface BooksState {
@@ -9,15 +9,19 @@ interface BooksState {
 }
 const initialState: BooksState = { items: [], status: "idle", error: null };
 
-export const fetchBooks = createAsyncThunk<Book[]>(
-  "books/fetchBooks",
-  async () => {
-    await new Promise((resolve) => {
-      setTimeout(resolve, 400);
-    });
-    return mockBooks;
-  },
-);
+export const fetchBooks = createAsyncThunk<
+  Book[],
+  void,
+  { rejectValue: string }
+>("books/fetchBooks", async (_, { rejectWithValue }) => {
+  try {
+    return await apiRequest<Book[]>("/books");
+  } catch (error) {
+    return rejectWithValue(
+      errorMessage(error, "Не удалось загрузить каталог. Попробуйте ещё раз."),
+    );
+  }
+});
 
 const booksSlice = createSlice({
   name: "books",
@@ -33,9 +37,10 @@ const booksSlice = createSlice({
         state.status = "succeeded";
         state.items = action.payload;
       })
-      .addCase(fetchBooks.rejected, (state) => {
+      .addCase(fetchBooks.rejected, (state, action) => {
         state.status = "failed";
-        state.error = "Не удалось загрузить каталог. Попробуйте ещё раз.";
+        state.error =
+          action.payload ?? "Не удалось загрузить каталог. Попробуйте ещё раз.";
       });
   },
 });
