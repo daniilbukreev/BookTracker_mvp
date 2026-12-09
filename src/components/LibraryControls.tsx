@@ -1,17 +1,18 @@
-import type { LibraryEntry, ReadingStatus } from "../features/books/types";
+import type { ReadingStatus } from "../features/books/types";
+import type { LibraryCounts } from "../features/library/selectors";
 
 export type StatusFilter = "all" | ReadingStatus;
 export type LibrarySort = "updated" | "title" | "rating";
 
-const tabs: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "Все" },
-  { value: "reading", label: "Читаю" },
-  { value: "want", label: "В планах" },
-  { value: "done", label: "Прочитано" },
+const tabs: { value: StatusFilter; label: string; key: keyof LibraryCounts }[] = [
+  { value: "all", label: "Все", key: "all" },
+  { value: "reading", label: "Читаю", key: "reading" },
+  { value: "want", label: "В планах", key: "want" },
+  { value: "done", label: "Прочитано", key: "done" },
 ];
 
 export function LibraryControls({
-  entries,
+  counts,
   statusFilter,
   query,
   sort,
@@ -19,7 +20,7 @@ export function LibraryControls({
   onQueryChange,
   onSortChange,
 }: {
-  entries: LibraryEntry[];
+  counts: LibraryCounts;
   statusFilter: StatusFilter;
   query: string;
   sort: LibrarySort;
@@ -27,11 +28,6 @@ export function LibraryControls({
   onQueryChange: (value: string) => void;
   onSortChange: (value: LibrarySort) => void;
 }) {
-  const countFor = (value: StatusFilter) =>
-    value === "all"
-      ? entries.length
-      : entries.filter((entry) => entry.status === value).length;
-
   return (
     <div className="library-controls">
       <div className="status-tabs" role="group" aria-label="Фильтр по статусу">
@@ -42,7 +38,7 @@ export function LibraryControls({
             onClick={() => onStatusFilterChange(tab.value)}
             type="button"
           >
-            {tab.label} <span>{countFor(tab.value)}</span>
+            {tab.label} <span>{counts[tab.key]}</span>
           </button>
         ))}
       </div>

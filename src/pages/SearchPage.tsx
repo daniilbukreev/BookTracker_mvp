@@ -7,6 +7,12 @@ import { SearchPanel } from "../components/SearchPanel";
 import { StatePanel } from "../components/StatePanel";
 import { filterBooks, validateYearRange } from "../utils/bookFilters";
 import type { BookFilters } from "../features/books/types";
+import {
+  selectBooks,
+  selectBooksError,
+  selectBooksStatus,
+} from "../features/books/selectors";
+import { selectLibraryEntries } from "../features/library/selectors";
 
 const BOOKS_PER_PAGE = 3;
 
@@ -21,10 +27,10 @@ const initialFilters: BookFilters = {
 };
 
 export function SearchPage() {
-  const { items: books, status, error } = useAppSelector(
-    (state) => state.books,
-  );
-  const entries = useAppSelector((state) => state.library.entries);
+  const books = useAppSelector(selectBooks);
+  const status = useAppSelector(selectBooksStatus);
+  const error = useAppSelector(selectBooksError);
+  const entries = useAppSelector(selectLibraryEntries);
 
   const [filters, setFilters] = useState<BookFilters>(initialFilters);
   const [appliedFilters, setAppliedFilters] =

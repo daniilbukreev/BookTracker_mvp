@@ -41,8 +41,8 @@ src/                      Frontend (React + TypeScript + Vite)
   api/                    HTTP-клиент с обработкой ошибок сервера
   app/                    Redux store и типизированные hooks
   components/             переиспользуемые компоненты
-  features/books/         типы каталога и booksSlice
-  features/library/       librarySlice — CRUD через createAsyncThunk
+  features/books/         типы каталога, booksSlice и селекторы
+  features/library/       librarySlice, селекторы (createSelector) и CRUD через createAsyncThunk
   pages/                  страницы: поиск, книга, библиотека
   utils/                  фильтрация, сортировка и валидация форм
   test/                   настройка тестов и фикстуры

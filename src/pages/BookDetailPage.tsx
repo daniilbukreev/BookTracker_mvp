@@ -12,20 +12,21 @@ import {
   clearLibraryError,
 } from "../features/library/librarySlice";
 import type { ReadingStatus } from "../features/books/types";
+import { selectBooksStatus, selectBookById } from "../features/books/selectors";
+import {
+  selectEntryByBookId,
+  selectLibraryError,
+} from "../features/library/selectors";
 import { validateRating } from "../utils/bookFilters";
 
 export function BookDetailPage() {
   const { bookId } = useParams<{ bookId: string }>();
   const dispatch = useAppDispatch();
 
-  const book = useAppSelector((state) =>
-    state.books.items.find((item) => item.id === bookId),
-  );
-  const entry = useAppSelector((state) =>
-    state.library.entries.find((item) => item.bookId === bookId),
-  );
-  const booksStatus = useAppSelector((state) => state.books.status);
-  const libraryError = useAppSelector((state) => state.library.error);
+  const book = useAppSelector((state) => selectBookById(state, bookId));
+  const entry = useAppSelector((state) => selectEntryByBookId(state, bookId));
+  const booksStatus = useAppSelector(selectBooksStatus);
+  const libraryError = useAppSelector(selectLibraryError);
 
   const [status, setStatus] = useState<ReadingStatus>(entry?.status ?? "want");
   const [rating, setRating] = useState(

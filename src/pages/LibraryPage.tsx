@@ -11,13 +11,21 @@ import {
   changeLibraryEntry,
   removeBookFromLibrary,
 } from "../features/library/librarySlice";
+import {
+  selectLibraryCounts,
+  selectLibraryEntries,
+  selectLibraryError,
+  selectLibraryStatus,
+} from "../features/library/selectors";
+import { selectBooks } from "../features/books/selectors";
 
 export function LibraryPage() {
   const dispatch = useAppDispatch();
-  const books = useAppSelector((state) => state.books.items);
-  const entries = useAppSelector((state) => state.library.entries);
-  const libraryStatus = useAppSelector((state) => state.library.status);
-  const libraryError = useAppSelector((state) => state.library.error);
+  const books = useAppSelector(selectBooks);
+  const entries = useAppSelector(selectLibraryEntries);
+  const counts = useAppSelector(selectLibraryCounts);
+  const libraryStatus = useAppSelector(selectLibraryStatus);
+  const libraryError = useAppSelector(selectLibraryError);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
@@ -78,7 +86,7 @@ export function LibraryPage() {
         </div>
 
         <LibraryControls
-          entries={entries}
+          counts={counts}
           statusFilter={statusFilter}
           query={query}
           sort={sort}
