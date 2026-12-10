@@ -22,6 +22,25 @@ export function createApp(db: AppDatabase, config: ServerConfig): Express {
     res.json({ status: "ok" });
   });
 
+  app.get("/", (_req, res) => {
+    res.json({
+      name: "BookTracker API",
+      description:
+        "REST API персональной библиотеки книг. Полная документация — в README репозитория.",
+      status: "ok",
+      endpoints: {
+        "GET /api/health": "проверка доступности сервера",
+        "GET /api/books": "каталог книг",
+        "GET /api/books/:id": "книга по id",
+        "GET /api/library": "записи библиотеки",
+        "POST /api/library": "добавить книгу в библиотеку",
+        "PATCH /api/library/:id": "изменить запись",
+        "DELETE /api/library/:id": "удалить запись",
+      },
+      repository: "https://github.com/daniilbukreev/BookTracker_mvp",
+    });
+  });
+
   app.use("/api/books", createBooksRouter(db));
   app.use("/api/library", createLibraryRouter(db));
 

@@ -48,6 +48,14 @@ async function api<T>(
 }
 
 describe("GET /api/books", () => {
+  it("returns service info at the root", async () => {
+    const response = await fetch(baseUrl + "/");
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { name: string; status: string };
+    expect(body.name).toBe("BookTracker API");
+    expect(body.status).toBe("ok");
+  });
+
   it("returns the seeded catalog", async () => {
     const { status, body } = await api<Book[]>("/books");
     expect(status).toBe(200);
